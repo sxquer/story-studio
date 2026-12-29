@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Лаборатория историй · Story Studio</title>
+<style>/*STYLE*/</style>
+<header><div class="wrap top"><div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#654ad7"/><path d="M7 19v-3m5 8V12m6 16V8m6 16V12m5 8v-3" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>Story Studio</div><span class="division">Лаборатория историй</span>
+<div class="actions"><button data-action="method" id="help">Как читать</button><button data-action="export" id="export">Экспорт</button></div></div></header>
+<main class="wrap">
+<div class="headline"><div><div class="title"><h1 id="title"></h1><select id="version" aria-label="Редакция"></select></div><div class="sub" id="subtitle"></div></div><nav id="nav"><button data-tab="score">Партитура</button><button data-tab="text">Текст</button><button data-tab="compare">Сравнение</button><button data-tab="review">Разбор</button></nav></div>
+<div id="player" hidden><audio id="sound" controls preload="metadata" aria-label="Запись v05"></audio><span id="playerinfo"></span></div>
+<div id="body"></div>
+<footer><span>Story Studio &nbsp; / &nbsp; Лаборатория историй</span><span id="sig"></span></footer></main>
+<dialog aria-label="Сведения" id="modal"><div class="dtop"><strong id="dt"></strong><button data-action="close" aria-label="Закрыть">✕</button></div><div id="dc"></div></dialog>
+<div id="tip" hidden></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*APP*/</script>
+</html>
