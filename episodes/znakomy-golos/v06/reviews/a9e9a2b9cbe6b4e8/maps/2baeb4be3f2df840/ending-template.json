@@ -1,0 +1,81 @@
+{
+  "revision": "a9e9a2b9cbe6b4e8",
+  "map": "2baeb4be3f2df840",
+  "verdict": "revise",
+  "thought": "",
+  "discovery": "",
+  "bridge": "",
+  "setup": "",
+  "return_at": "",
+  "change": "",
+  "loops": [
+    {
+      "question": "Если голос близкого ускользает из памяти, где ещё его можно услышать?",
+      "status": "closed",
+      "end": "B11",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Как записать на бумаге то, что теряется даже в точном тексте?",
+      "status": "closed",
+      "end": "B4",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Как продолжится наша пьеса после первого звонка?",
+      "status": "closed",
+      "end": "B11",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Сможет ли кто-нибудь услышать то, что начертило пёрышко?",
+      "status": "closed",
+      "end": "B7",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Что стало с просьбой Скотта сохранить память о нём и его работе?",
+      "status": "closed",
+      "end": "B10",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Удастся ли Лорану услышать голос и каким он ему покажется?",
+      "status": "closed",
+      "end": "B10",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Кто же запел на апрельской записи?",
+      "status": "open",
+      "end": "B10",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    }
+  ],
+  "lines": [
+    {
+      "id": "R54",
+      "text": "А на том конце ещё никто не сказал ни слова.",
+      "job": ""
+    }
+  ],
+  "cut_test": "",
+  "stop": "",
+  "issues": [
+    "Нужна независимая работа редактора финала."
+  ]
+}
