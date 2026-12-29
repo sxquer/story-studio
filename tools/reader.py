@@ -30,25 +30,50 @@ body:has(details[open]) aside{display:block}
 """
 
 
-def render(data, label, breaks):
+EDIT_STYLE = STYLE.replace("body:has(details[open]) aside{display:block}", """
+body:has(header details:first-of-type[open]) aside{display:block}
+.change{display:none;font:16px/1.48 system-ui,sans-serif;margin:.7rem 0 1.4rem;padding:.8rem 1rem;background:#f4eadb;border-left:3px solid #995630}
+.change b,nav,nav a{color:var(--accent)}
+.change div{margin-top:.65rem}
+nav{font:15px/2.2 system-ui,sans-serif;margin-top:.5rem}
+p[id]{scroll-margin-top:18vh}
+@media screen{body:has(header details.proof[open]) .change{display:block}}
+""")
+
+
+def render(data, label, breaks, reviews=()):
     title = escape(data["title"])
     label = escape(label or data["revision"])
     rows = data["lines"]
+    edits = {}
+    for review in reviews:
+        for edit in review["edits"]:
+            edits.setdefault(edit["line_id"], []).append(edit)
+    proof = ""
+    if edits:
+        links = " · ".join(f'<a href="#edit-{escape(k)}">{escape(k)}</a>' for k in edits)
+        proof = (f'<details class="proof"><summary>Правки редактора · {len(edits)}</summary>'
+                 f'<nav>К репликам · {links}</nav></details>')
     unknown = set(breaks) - {r["line_id"] for r in rows[1:]}
     if unknown:
         raise ValueError("Проверьте места разделителей " + ", ".join(sorted(unknown)))
     page = [
         '<!doctype html><html lang="ru"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f'<title>{title} · {label}</title><style>{STYLE}</style><main><header>'
+        f'<title>{title} · {label}</title><style>{EDIT_STYLE if edits else STYLE}</style><main><header>'
         f'<div><span>Аудиоистория</span><span>{label}</span></div><h1>{title}</h1>'
-        '<details><summary>Ремарки для чтения</summary></details></header>'
+        '<details><summary>Ремарки для чтения</summary></details>' + proof + '</header>'
     ]
     for row in rows:
         if row["line_id"] in breaks:
             page.append("<hr>")
         css = ' class="line"' if row["text"].startswith("— ") else ""
-        page.append(f'<p{css}>{escape(row["text"])}</p><aside>{escape(row["direction"])}</aside>')
+        key = row["line_id"]
+        anchor = f' id="edit-{escape(key)}"' if key in edits else ""
+        page.append(f'<p{css}{anchor}>{escape(row["text"])}</p><aside>{escape(row["direction"])}</aside>')
+        for edit in edits.get(key, []):
+            page.append(f'<section class="change"><b>{escape(key)} · Было</b> {escape(edit["before"])}'
+                        f'<div>{escape(edit["reason"])}</div></section>')
     page.append("</main></html>")
     return "\n".join(page)
 
@@ -58,11 +83,16 @@ def main():
     parser.add_argument("project", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--label", help="Подпись редакции")
+    parser.add_argument("--edits", action="store_true", help="Показать вычёркивания и решения редактора речи")
     parser.add_argument("--breaks", nargs="*", default=[], help="Перед какими репликами поставить разделитель")
     args = parser.parse_args()
     try:
         data = export(args.project.resolve())
-        story.save(args.output, render(data, args.label, args.breaks))
+        history = ()
+        if args.edits:
+            brief = story.read(args.project / "brief.json")
+            history = brief.get("attention_pass", {}).get("line_reviews", [])
+        story.save(args.output, render(data, args.label, args.breaks, history))
         print(args.output)
     except (OSError, KeyError, ValueError) as exc:
         parser.error(str(exc))

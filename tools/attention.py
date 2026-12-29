@@ -77,7 +77,8 @@ def apply(folder, proposal, dest):
     for item in kept:
         check_fields(item, "line_id reason", "Сохранённое место")
         require(item["line_id"] in rows and item["line_id"] not in visited, "Проверьте решение сохранить")
-    briefing["attention_pass"] = dict(**meta, edits=edits, kept=kept)
+    briefing["attention_pass"] = dict(**meta, edits=edits, kept=kept,
+                                     line_edit_required=True, fresh_review_required=True)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         new = Path(tmp) / "pass"

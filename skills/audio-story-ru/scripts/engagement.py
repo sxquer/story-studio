@@ -63,6 +63,10 @@ def baseline(pack, rev):
 def check_changes(pack, root):
     audit = pack["brief"]["attention_pass"]
     base = json.loads((root / "attention-base.json").read_text(encoding="utf8"))
+    if audit.get("line_reviews"):
+        from line_edit import original_rows
+        require(audit.get("line_edit_required"), "Финальная вычитка не завершена")
+        pack = dict(pack, draft=dict(pack["draft"], scenes=original_rows(pack, audit["line_reviews"])))
     current = baseline(pack, audit["base_revision"])
     require(base["revision"] == current["revision"], "Изменилась исходная версия")
     require([r["id"] for r in current["rows"]] == [r["id"] for r in base["rows"]],
@@ -90,9 +94,14 @@ def check_changes(pack, root):
 def queue(audit, rev):
     changed = [edit["line_id"] for edit in audit["edits"]]
     changed.extend(audit.get("fact_links", {}))
+    changed.extend(e["line_id"] for r in audit.get("line_reviews", []) for e in r["edits"])
+    stages = [["continuity"], ["ending", "trimmer", "layers", "hook"], ["blind", "checker"]]
+    if audit.get("line_edit_required"):
+        stages.append(["line_editor"])
+    if audit.get("fresh_review_required"):
+        stages.append(["final_reader"])
     return dict(revision=rev, changed=list(dict.fromkeys(changed)),
-                stages=[["continuity"], ["ending", "trimmer", "layers", "hook"],
-                        ["blind", "checker"], ["release", "story_lab"]])
+                stages=stages + [["release", "story_lab"]])
 
 
 def validate(pack, folder, rev, structure):

@@ -31,6 +31,7 @@ class PackageTests(unittest.TestCase):
         versions = data["versions"]
         ids = [v["id"] for v in versions]
         self.assertEqual(ids[:7], ["v%02d" % i for i in range(1, 8)])
+        self.assertEqual(ids[7:10], ["v08", "v08-1", "v08-2"])
         self.assertEqual(len(ids), len(set(ids)))
         self.assertIn(data["script"], ids)
         self.assertEqual((PROJECT / "voice.txt").read_bytes(),
@@ -96,6 +97,25 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(text.count("<aside>"), 60)
             bad = self.cli("reader.py", source, Path(temp) / "bad.html", "--breaks", "R999")
             self.assertNotEqual(bad.returncode, 0)
+
+    def test_v08_handoffs_match_archived_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for version in ("v08", "v08-1", "v08-2"):
+                with self.subTest(version=version):
+                    source = PROJECT / version
+                    dest = Path(tmp) / (version + ".json")
+                    outcome = self.cli("handoff.py", source, dest)
+                    self.assertEqual(outcome.returncode, 0, outcome.stderr)
+                    self.assertEqual(sha(dest), sha(source / "handoff.json"))
+                    data = read(dest)
+                    self.assertEqual((len(data["scenes"]), len(data["lines"])), (15, 60))
+                    self.assertEqual("\n\n".join(r["text"] for r in data["lines"]),
+                                     (source / "voice.txt").read_text(encoding="utf8"))
+                    self.assertTrue(all(r["start_s"] is r["end_s"] is None for r in data["lines"]))
+                    self.assertEqual([r["scene_id"] for r in data["lines"]
+                                      if r["text"] == "— Спрашивай."], ["B3", "B13"])
+                    self.assertEqual([r["line_id"] for r in data["lines"][-3:]], ["R72", "R73", "R74"])
+                    self.assertEqual(len(data["loops"]), 12)
 
     def test_handoff_matches_approved_text(self):
         source = PROJECT / "v07"

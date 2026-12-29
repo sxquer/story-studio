@@ -1,0 +1,32 @@
+{
+  "revision": "41cd59555108a2c4",
+  "changed": [
+    "R9",
+    "R38",
+    "R14",
+    "R45",
+    "R40",
+    "R21",
+    "R70",
+    "R72"
+  ],
+  "stages": [
+    [
+      "continuity"
+    ],
+    [
+      "ending",
+      "trimmer",
+      "layers",
+      "hook"
+    ],
+    [
+      "blind",
+      "checker"
+    ],
+    [
+      "release",
+      "story_lab"
+    ]
+  ]
+}

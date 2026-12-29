@@ -33,6 +33,9 @@ class LabMetricsTests(unittest.TestCase):
             ("v05", 11, 41, 622, 3, 5, 1),
             ("v06", 11, 48, 683, 5, 6, 1),
             ("v07", 14, 60, 862, 6, 8, 2),
+            ("v08", 15, 60, 862, 7, 10, 2),
+            ("v08-1", 15, 60, 860, 5, 10, 2),
+            ("v08-2", 15, 60, 853, 5, 10, 2),
         ):
             with self.subTest(version=version):
                 report = analyze(version)
@@ -59,7 +62,7 @@ class LabMetricsTests(unittest.TestCase):
                     self.assertIsNone(line["start_s"])
 
     def test_all_events_match_editorial_marks(self):
-        for version in ("v05", "v06", "v07"):
+        for version in ("v05", "v06", "v07", "v08", "v08-1", "v08-2"):
             report = analyze(version)
             ready = EPISODE / version / "ready" / report["revision"]
             loops = read(ready / "structure.json")["loops"]
@@ -211,6 +214,8 @@ class LabDeliveryTests(unittest.TestCase):
     def test_page_rebuild_and_audio_binding(self):
         models, tracks = lab.demo()
         self.assertEqual(set(tracks), {"v05"})
+        self.assertEqual(next(iter(models)), read(EPISODE / "index.json")["script"])
+        self.assertEqual(set(models), {p.stem for p in ANNOTATIONS.glob("v*.json")})
         page = lab.build_page(models, tracks)
         self.assertEqual(page, (ROOT / "lab/story-lab.html").read_text(encoding="utf8"))
         with self.assertRaises(ValueError):
@@ -224,6 +229,26 @@ class LabDeliveryTests(unittest.TestCase):
         html = lab.build_page({"v07": model})
         self.assertNotIn(note["text"], html)
         self.assertIn("Читать тише "+chr(92)+"u003c/script>", html)
+
+    def test_archive_final_reader_suggestions(self):
+        folder = EPISODE / "v08-2"
+        pack, m, rev, _, _ = lab.source(folder)
+        report = read(folder / "independent/final-reader.json")
+        final = lab.story.fresh_reading
+        self.assertTrue(final.check(report, pack, rev, lab.digest(m),
+                                    read(folder / "ready" / rev / "line-edit.json")))
+        self.assertEqual(final.render(report, pack),
+                         (folder / "independent/final-reader.md").read_text(encoding="utf8"))
+        model = lab.demo()[0]["v08-2"]
+        proposals = list(final.proposals(report, pack))
+        self.assertEqual([item["line_id"] for item in proposals], ["R40", "R55", "R74"])
+        self.assertTrue(proposals[-1]["protected"])
+        for item in proposals:
+            current = lab.at(model, item["line_id"])
+            self.assertEqual(current["line"]["text"], item["before"])
+            notes = [n for n in current["notes"] if n["kind"] == "proposal"]
+            self.assertEqual(len(notes), 1)
+            self.assertIn(item["reason"], notes[0]["text"])
 
     def test_local_metrics(self):
         s = analyze("v07")["summary"]

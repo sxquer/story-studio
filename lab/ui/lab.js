@@ -330,7 +330,7 @@ sound.addEventListener('timeupdate',()=>{
   if(axis==='time')document.querySelectorAll('.playhead').forEach(el=>el.style.left=pct(currentTime/m.audio.duration_s));
 });
 $('help').insertAdjacentHTML('afterbegin',icon('help'));$('export').insertAdjacentHTML('afterbegin',icon('down'));
-$('version').innerHTML=ids.map(id=>`<option value="${E(id)}">${/^v\d+$/.test(id)?'Версия '+Number(id.slice(1)):E(id)}${models[id].audio?' · Аудио':''}</option>`).join('');
+$('version').innerHTML=ids.map(id=>`<option value="${E(id)}">${/^v\d+(-\d+)?$/.test(id)?'Версия '+id.slice(1).replace(/^0+/,'').replace('-','.'):E(id)}${models[id].audio?' · Аудио':''}</option>`).join('');
 change(v);
 
 function reader(){

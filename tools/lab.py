@@ -97,6 +97,10 @@ def attention_notes(extra, rev, signature):
         before = ("Было «" + item["before"] + "» " if item["before"] != item["after"]
                   else "Изменилась только подача. ")
         yield note("Редактор удержания", item["line_id"], before + item["risk"] + " " + item["test"])
+    for review in audit.get("line_reviews", []):
+        for item in review["edits"]:
+            yield note("Редактор речи", item["line_id"],
+                       "Было «" + item["before"] + "» " + item["reason"] + " " + item["context"])
     for key, text in layers["checked"].items():
         yield note("Проверка слоёв", key, text)
 
@@ -194,6 +198,27 @@ def analyze(project, annotations, draft=False, audio=None, notes=()):
              and extra["layers"]["map"] == digest(m) and extra["audit"] == pack["brief"]["attention_pass"],
              "Проверка внимания относится к другой редакции или карте")
         notes.extend(attention_notes(extra, rev, signature))
+        if extra["audit"].get("line_edit_required"):
+            last = read(ready / "line-edit.json")
+            need(digest(last) == read(ready / "director.json").get("line_edit")
+                 and not story.line_edit.check(last, pack, rev, digest(m)),
+                 "Проверьте итоговую вычитку")
+            for item in last["kept"]:
+                notes.append(dict(agent="Редактор речи", revision=rev, structure=signature,
+                                  line_id=item["line_id"], kind="observation",
+                                  text="Оставили «" + item["fragment"] + "». " + item["reason"]))
+            if extra["audit"].get("fresh_review_required"):
+                review = read(ready / "final-reader.json")
+                need(digest(review) == read(ready / "director.json").get("final_reader")
+                     and story.fresh_reading.check(review, pack, rev, digest(m), last),
+                     "Проверьте независимое чтение готового текста")
+                for item in story.fresh_reading.proposals(review, pack):
+                    option = item["after"] or "Убрать реплику."
+                    if item["protected"]:
+                        option = "Только по решению автора. " + option
+                    notes.append(dict(agent="Независимый читатель", revision=rev, structure=signature,
+                                      line_id=item["line_id"], kind="proposal",
+                                      text=f'Вариант — {option} {item["reason"]} Риск — {item["cost"]}'))
     for note in notes:
         continuity.check_fields(note, "revision structure agent line_id kind text", "Наблюдение")
         need(note["revision"] == rev and note["structure"] == signature
@@ -248,10 +273,15 @@ def build_page(models, tracks=None):
 def demo():
     models, tracks = {}, {}
     folder = ROOT / "episodes/znakomy-golos"
-    metadata = {item["id"]: item for item in read(folder / "index.json")["versions"]}
-    for file in sorted((ROOT / "lab/annotations").glob("v*.json"), reverse=True):
-        v = file.stem
-        entry = metadata[v]
+    index = read(folder / "index.json")
+    versions = list(reversed(index["versions"]))
+    # Имена файлов v08.json и v08-2.json сортируются не в порядке выхода.
+    versions.sort(key=lambda entry: entry["id"] != index["script"])
+    for entry in versions:
+        v = entry["id"]
+        file = ROOT / "lab/annotations" / (v + ".json")
+        if not file.is_file():
+            continue
         notes = [read(p) for p in sorted((ROOT / "lab/notes" / v).glob("*.json"))]
         models[v] = analyze(folder / v, read(file), audio=entry if entry["recording"] else None, notes=notes)
         if models[v]["audio"]:
@@ -307,13 +337,13 @@ def serve(models, tracks, port):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("command", choices=("template", "analyze", "build", "serve"))
-    ap.add_argument("--project", type=Path, help="Папка с шестью входами. Без неё — демонстрация v05–v07")
+    ap.add_argument("--project", type=Path, help="Папка с шестью входами. Без неё — демонстрация по архиву")
     ap.add_argument("--annotations", type=Path)
     ap.add_argument("--draft", action="store_true", help="Работать по уже созданной карте до выпуска")
     ap.add_argument("--note", type=Path, action="append", default=[], help="Файл замечания или массив")
     ap.add_argument("--audio-entry", type=Path, help="Одна запись из индекса. Нужны audio.mp3 и anchors.json")
     ap.add_argument("--at", help="ID реплики")
-    ap.add_argument("--version", default="v07", help="Для анализа примера")
+    ap.add_argument("--version", help="Версия примера. По умолчанию текущая размеченная редакция")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("-o", "--output", type=Path)
     args = ap.parse_args()
@@ -338,7 +368,7 @@ def main():
                 need(not (args.annotations or args.draft or args.note or args.audio_entry),
                      "Для пользовательских данных укажите --project")
                 models, tracks = demo()
-                key = args.version
+                key = args.version or next(iter(models))
             if args.command == "serve":
                 need(1 <= args.port <= 65535, "Проверьте порт")
                 return serve(models, tracks, args.port)

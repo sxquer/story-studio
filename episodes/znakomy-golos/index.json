@@ -1,6 +1,6 @@
 {
   "title": "Знакомый голос",
-  "script": "v07",
+  "script": "v08-2",
   "last_recording": "v05",
   "versions": [
     {
@@ -109,6 +109,33 @@
       "words": 862,
       "rows": 60,
       "text_sha256": "1cace9b4e9dc2312b7f4d373c930734cabcaac6597c656bfb4c4703c8a1c2bea",
+      "recording": null
+    },
+    {
+      "id": "v08",
+      "revision": "41cd59555108a2c4",
+      "label": "Внимание и первая фраза",
+      "words": 862,
+      "rows": 60,
+      "text_sha256": "76a85eb205bb3c38eadd5548e74276c9fcc716c2346849db3aeebf184034f42b",
+      "recording": null
+    },
+    {
+      "id": "v08-1",
+      "revision": "3f9441fd2389cd77",
+      "label": "Вопрос об игре актёра",
+      "words": 860,
+      "rows": 60,
+      "text_sha256": "7440ea1c635935b9425985085ec99c941972bc848c2eb18fa3cce8c2db4e2266",
+      "recording": null
+    },
+    {
+      "id": "v08-2",
+      "revision": "e3441e4325de2982",
+      "label": "Ещё один лист бумаги",
+      "words": 853,
+      "rows": 60,
+      "text_sha256": "37861828bbae661abe29e4ab2206e3bd033ad628f08bad8f6632548db1f6857c",
       "recording": null
     }
   ]

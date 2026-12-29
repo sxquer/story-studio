@@ -1,0 +1,25 @@
+{
+  "revision": "3f9441fd2389cd77",
+  "changed": [
+    "R23"
+  ],
+  "stages": [
+    [
+      "continuity"
+    ],
+    [
+      "ending",
+      "trimmer",
+      "layers",
+      "hook"
+    ],
+    [
+      "blind",
+      "checker"
+    ],
+    [
+      "release",
+      "story_lab"
+    ]
+  ]
+}

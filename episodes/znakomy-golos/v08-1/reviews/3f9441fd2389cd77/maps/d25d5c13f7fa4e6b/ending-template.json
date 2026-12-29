@@ -1,0 +1,121 @@
+{
+  "revision": "3f9441fd2389cd77",
+  "map": "d25d5c13f7fa4e6b",
+  "verdict": "revise",
+  "thought": "",
+  "discovery": "",
+  "bridge": "",
+  "setup": "",
+  "return_at": "",
+  "change": "",
+  "loops": [
+    {
+      "question": "Почему так трудно вспомнить голос, который сразу узнал бы?",
+      "status": "closed",
+      "end": "B12",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Как французу удалось сохранить то, что ускользает от читателя пьесы?",
+      "status": "closed",
+      "end": "B4",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "О чём сын хочет спросить отца?",
+      "status": "closed",
+      "end": "B13",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Как услышать голос с бумаги, если прибор молчит?",
+      "status": "closed",
+      "end": "B8",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Сберегли ли родные память о работе Скотта?",
+      "status": "closed",
+      "end": "B6",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Как исследователи вышли на апрельский лист?",
+      "status": "closed",
+      "end": "B7",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Что станет значить запись для Лорана, когда он сможет её услышать?",
+      "status": "closed",
+      "end": "B11",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Можно ли доверять первому впечатлению о девичьем голосе?",
+      "status": "closed",
+      "end": "B9",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Кто пел 9 апреля?",
+      "status": "open",
+      "end": "B11",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Как продолжить пьесу после вопроса сына?",
+      "status": "closed",
+      "end": "B14",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Что ещё успевает сделать тот, кто сейчас может говорить?",
+      "status": "closed",
+      "end": "B15",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Кому хочется оставить свой голос?",
+      "status": "open",
+      "end": "B15",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    }
+  ],
+  "lines": [
+    {
+      "id": "R74",
+      "text": "А для кого бы вы записали свой голос?",
+      "job": ""
+    }
+  ],
+  "cut_test": "",
+  "stop": "",
+  "issues": [
+    "Нужна независимая работа редактора финала."
+  ]
+}

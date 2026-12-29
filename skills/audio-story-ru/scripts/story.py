@@ -13,6 +13,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import continuity
 import ending
 import engagement
+import line_edit
+import fresh_reading
 
 
 def need(test, message):
@@ -258,6 +260,15 @@ def recording(root,pack,audio,mode):
     m,notes=structure(root,pack,"release")
     reviews(folder,rev,pack)
     extra = engagement.validate(pack,folder,rev,m)
+    last = line_edit.final(pack,folder,rev,m)
+    fresh = fresh_reading.final(pack,folder,rev,m,last)
+    if fresh:
+        need(read(ready/"director.json").get("final_reader") == continuity.digest(fresh)
+             and read(ready/"final-reader.json") == fresh,
+             "Проверьте итоговое независимое чтение и повторите release")
+    if last:
+        need(read(ready/"director.json").get("line_edit") == continuity.digest(last),
+             "Повторите release после финальной вычитки")
     if extra:
         need(read(ready/"director.json").get("attention") == continuity.digest(extra),
              "Повторите release после проверки удержания и вступления")
@@ -308,6 +319,8 @@ def release(root,pack):
         m,notes=structure(root,pack,"release")
     reaction,listener,checker=reviews(folder,rev,pack)
     extra = engagement.validate(pack,folder,rev,m if not archive else {})
+    last = line_edit.final(pack,folder,rev,m if not archive else {})
+    fresh = fresh_reading.final(pack,folder,rev,m if not archive else {},last)
     b,d=pack["brief"],pack["draft"]
     script="\n\n".join(spoken(pack))
     dest = root/"ready"/rev
@@ -367,6 +380,17 @@ def release(root,pack):
         report.extend(["## Первая фраза",hook["measurement"]["phrase"],
                        hook["decision"],"## Повторная проверка слоёв"])
         report.extend(extra["layers"][k] for k in ("emotion","logic","delivery","connections"))
+    if last:
+        meta["line_edit"] = continuity.digest(last)
+        save(dest/"line-edit.json",dump(last))
+        save(dest/"line-edit.md",line_edit.render(last,extra["audit"].get("line_reviews",[])))
+        report.append("[Финальная вычитка](line-edit.md)")
+    if fresh:
+        meta["final_reader"] = continuity.digest(fresh)
+        save(dest/"final-reader.json",dump(fresh))
+        save(dest/"final-reader.md",fresh_reading.render(fresh,pack))
+        report.append("[Независимое чтение и предлагаемые правки](final-reader.md)")
+        print("Покажите автору результат и предложения из",dest/"final-reader.md")
     save(dest/"director.json",dump(meta))
     save(dest/"editor.md","\n\n".join(report)+"\n")
     save(dest/"voice.txt",script)
