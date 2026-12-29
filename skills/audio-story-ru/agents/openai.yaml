@@ -1,0 +1,4 @@
+interface:
+  display_name: "Аудиоистории"
+  short_description: "Команда агентов создаёт аудиоисторию по теме"
+  default_prompt: "Используй $audio-story-ru и создай документальную аудиоисторию по моей теме."

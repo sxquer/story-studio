@@ -1,0 +1,70 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта сюжетных линий</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4ed;color:#1e2f32;margin:0;font:16px/1.47 system-ui,-apple-system,sans-serif}main{width:min(1120px,94%);margin:36px auto 70px}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}button:hover{background:#eae7db}button:focus-visible{outline:3px solid #d16435;outline-offset:-2px}
+header,.between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #b9c0b7;padding-bottom:13px}
+.label,small{font-size:12px;letter-spacing:.1em;font-weight:650;text-transform:uppercase;color:#49645f}h1,h2,p{margin:0}h1{font:normal clamp(33px,5vw,56px)/1.1 Georgia,serif;margin:22px 0 14px;letter-spacing:-.035em} h2{font-size:21px;line-height:1.3}p{margin:.44em 0 .75em}#question{font:22px/1.35 Georgia,serif}#hint{font-size:14px;color:#516661}
+#scroll{overflow-x:auto;margin:17px 0 5px}.track{display:grid;grid-template-columns:var(--col) repeat(var(--count),minmax(39px,1fr));align-items:stretch;min-width:max-content;--col:155px}
+.track>*{display:grid;place-items:center;min-height:38px;position:relative;min-width:0}.track .name{position:sticky;left:0;z-index:2;background:#f6f4ed;justify-content:left;line-height:1.2;font-size:14px;color:var(--c);font-weight:650;padding:5px 8px 5px 0;overflow-wrap:anywhere}.active{background:#e6e6d8}.n.active{background:#233f3d;color:white;border-radius:6px 6px 0 0}.n{font-size:14px;font-weight:650}.cell:before{content:"";position:absolute;left:0;right:0;border-top:2px solid var(--c)}.cell.first:before{left:50%}.cell.last:before{right:50%}.cell.gap:before{border-top:1px dashed var(--c);opacity:.52}
+.dot{z-index:1;width:13px;height:13px;border-radius:100%;background:var(--c);box-shadow:0 0 0 3px #f6f4ed}.dot.meet{outline:1px solid var(--c);outline-offset:3px}.ghost{height:4px;width:4px;background:#bac3bc;border-radius:100%}
+#navigation{border-bottom:1px solid #c4c9c0;padding:12px 0}.nav{font-size:20px;border:1px solid #bac3bc;border-radius:22px;padding:4px 16px;margin-left:6px}.nav:disabled{opacity:.3;cursor:auto}
+article{display:grid;grid-template-columns:1fr 1fr;gap:27px;padding:22px 0 25px}#words{background:#fffdf8;border:1px solid #e4dfd4;padding:22px 26px;border-radius:10px}#words p{font:22px/1.46 Georgia,serif;white-space:pre-line}#analysis>p{margin:3px 0 13px}#analysis small,#words small{color:#8c482c}section{margin-top:16px}details{padding:13px 0;border-bottom:1px solid #c6cdc4}summary{cursor:pointer;font-weight:550}summary span{display:inline-block;font-size:13px;margin-left:8px;color:#497565}.path{margin:12px 0}.path button{margin:3px 7px 3px 0;border:1px solid #b1beb4;padding:7px 12px;border-radius:18px;font-size:14px}.path button.active{color:#fff;background:#315854}#links{font-size:14px;color:#4d665c}#links a{color:inherit}.legend{font-size:13px;color:#556864}#summary{font-size:14px;color:#556864}
+@media(max-width:730px){.track{--col:100px}.track .name{font-size:12px}main{width:92%;margin-top:19px}article{grid-template-columns:1fr;gap:17px}#words{padding:15px}#words p{font-size:20px}.label,small{font-size:11px}#question{font-size:19px}header{gap:5px}.nav{margin-left:4px;padding:5px 13px}#stage{max-width:63%;font-size:16px}#scroll{scrollbar-width:thin}#hint{font-size:13px}}
+</style>
+<main>
+<header><div class="label">Аудиоистория &nbsp; / &nbsp; Карта сюжетных линий</div><div id="summary"></div></header>
+<h1 id="title"></h1><p id="question"></p>
+<p id="hint">Выберите сцену, чтобы прочитать реплики и увидеть, что ведёт к следующей. Ниже можно проследить каждый открытый вопрос.</p>
+<div id="scroll"><div class="track" id="grid"></div></div>
+<div class="legend">● Линия в сцене &nbsp; ◎ Схождение линий &nbsp; ┄ Линия ждёт возвращения</div>
+<div id="navigation" class="between"><h2 id="stage"></h2><div><button type="button" id="prev" class="nav" aria-label="Предыдущая сцена">←</button><button type="button" id="next" class="nav" aria-label="Следующая сцена">→</button></div></div>
+<article aria-live="polite"><div id="words"></div><div id="analysis"></div></article>
+<section><h2>Петли и развязки</h2><div id="loops"></div></section>
+<section><h2>Что готовит финал</h2><div id="setups"></div></section>
+<section id="issues"></section>
+</main>
+<script>
+const {m,d,l}=@@PAYLOAD@@;
+const $=id=>document.getElementById(id);
+function el(t,text='',cls=''){let x=document.createElement(t);x.textContent=text;x.className=cls;return x}
+let seq=m.beats, names=[...new Set(seq.flatMap(b=>b.lines))], idx=0;
+const row=new Map(d.scenes.map(r=>[r.id,r.text])), colors=['#086d65','#ad4d2c','#56549b','#726518','#93405a','#3b6593'];
+$('title').textContent=d.title;document.title=d.title+' · Карта сюжетных линий';
+$('summary').textContent='Сцен — '+seq.length+'   ·   Линий — '+names.length+'   ·   Петель — '+m.loops.length;
+$('question').textContent=l?.logic?.question||m.loops[0].question;
+const grid=$('grid');grid.style.setProperty('--count',seq.length);
+grid.append(el('div','Сцена','name'));
+function button(text,cls,i,label){let b=el('button',text,cls);b.setAttribute('aria-label',label);b.dataset.step=i;b.onclick=()=>move(i);return b}
+seq.forEach((b,i)=>grid.append(button(i+1,'n',i,'Сцена '+(i+1))));
+names.forEach((name,n)=>{
+ const color=colors[n%colors.length], nm=el('div',name,'name');nm.style.setProperty('--c',color);grid.append(nm);
+ let use=seq.map(b=>b.lines.includes(name)),start=use.indexOf(true),end=use.lastIndexOf(true);
+ seq.forEach((b,i)=>{
+ const hits=m.joins.some(j=>j.at===b.id&&j.lines.includes(name));
+ let btn=button('','',i,name+' · сцена '+(i+1));btn.style.setProperty('--c',color);
+ if(i>=start&&i<=end){btn.className='cell'+(i===start?' first':'')+(i===end?' last':'')+(!use[i]?' gap':'');
+ if(use[i])btn.append(el('span','','dot'+(hits?' meet':'')))}
+ else btn.append(el('span','','ghost'));grid.append(btn);
+ })
+});
+function explain(label,p){$('analysis').append(el('small',label),el('p',p))}
+function move(i){
+ idx=i;const b=seq[i];$('stage').textContent='Сцена '+(i+1)+' · '+b.lines.join(' / ');
+ $('prev').disabled=i===0;$('next').disabled=i===seq.length-1;
+ $('words').replaceChildren(el('small','Текст для голоса'));b.rows.forEach(k=>$('words').append(el('p',row.get(k))));
+ $('analysis').replaceChildren();explain('Что меняется',b.turn);explain('Эмоция и исполнение',b.emotion);
+ m.joins.filter(j=>j.at===b.id).forEach(j=>explain('Схождение',j.effect));
+ explain(i===seq.length-1?'После последней фразы':'Переход',b.next);
+ document.querySelectorAll('button[data-step]').forEach(v=>{v.classList.toggle('active',Number(v.dataset.step)===idx);v.setAttribute('aria-pressed',Number(v.dataset.step)===idx?'true':'false')});
+ let rail=$('scroll'),num=grid.querySelector('.n.active');if(num)rail.scrollLeft=Math.max(0,num.offsetLeft-grid.querySelector('.n').offsetLeft-(rail.clientWidth-grid.firstChild.offsetWidth-num.offsetWidth)/2);
+}
+function panel(target,title,state,path,explanation){
+ let box=el('details'),summary=el('summary',title),way=el('div','','path');summary.append(el('span',state));
+ path.forEach((ref,j)=>{let k=seq.findIndex(b=>b.id===ref);let text=(j===0?'Начало':j===path.length-1?'Итог':'Возврат')+' · '+(k+1);let btn=button(text,'',k,text);btn.onclick=()=>{move(k);$('scroll').scrollIntoView({block:'start'})};way.append(btn)});
+ box.append(summary,way,el('p',explanation));$(target).append(box)
+}
+m.loops.forEach(q=>panel('loops',q.question,({open:'Намеренно открыта',closed:'Закрыта',lost:'Потеряна'})[q.status],[q.open,...q.returns,q.end],q.result));
+m.setups.forEach(s=>panel('setups',s.who,'',[s.first,s.payoff],s.work));
+if(m.issues.length){$('issues').append(el('h2','На доработку'));m.issues.forEach(q=>$('issues').append(el('p',q)))}
+$('prev').onclick=()=>move(idx-1);$('next').onclick=()=>move(idx+1);move(0);
+</script></html>

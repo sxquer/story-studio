@@ -1,0 +1,72 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>@@TITLE@@ · Прослушивание</title>
+<style>
+:root{color-scheme:light;--ink:#192b29;--quiet:#596b65;--paper:#f8f6ef;--line:#d4d9cf;--amber:#ffb370}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{width:min(830px,91%);margin:42px auto 70px}
+header,.row,.player,.marks,.note,footer{display:flex;align-items:center;gap:12px}header,.row,footer{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:17px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+header b{display:flex;align-items:center;gap:10px}header span{color:var(--quiet);letter-spacing:.05em;font-weight:400}header svg{width:27px;stroke:#be542c;stroke-width:3;stroke-linecap:round}
+h1{font:normal clamp(38px,5.9vw,62px)/1.05 Georgia,serif;letter-spacing:-.045em;margin:34px 0 24px}h2{font-size:21px;letter-spacing:-.035em;margin:0}p{margin:6px 0 15px;color:var(--quiet)}
+button,input,textarea{font:inherit;color:inherit}button,summary{cursor:pointer}button{background:transparent;border:1px solid #b7c2b9;border-radius:10px;padding:9px 15px;font-weight:500}button:hover{background:#e7ece3}button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #c5783a;outline-offset:3px}
+.player{background:var(--ink);color:white;padding:23px 24px;border-radius:16px;gap:20px}.player button{padding:0;border:0;display:grid;place-items:center;flex-shrink:0}.player button:hover{opacity:.86}
+#play{width:59px;height:59px;background:var(--amber);border-radius:50%;color:var(--ink)}#play svg{fill:currentColor;width:26px}#pause,.on #go{display:none}.on #pause{display:block}
+.wave{flex:1;min-width:35px;position:relative;display:flex;flex-direction:column}canvas{width:100%;height:61px}.wave input{position:absolute;opacity:0;inset:0 0 auto;height:61px;width:100%;margin:0;cursor:pointer}.wave:focus-within{outline:1px dotted var(--amber)}.clock{display:flex;justify-content:space-between;color:#cddbd6;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:3px}
+#speed{border:1px solid #61746c;border-radius:8px;font-size:14px;padding:5px 8px}#speed:hover{background:#35504b}
+section{padding:26px 0;border-bottom:1px solid var(--line)}.marks{gap:10px}.marks button{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;min-height:48px;background:#fffcf6}.marks button:hover{border-color:var(--ink)}.marks button:before{content:'';width:9px;height:9px;flex-shrink:0;background:var(--dot);border-radius:100%}
+.note{padding:10px 0;border-top:1px solid var(--line);gap:10px;font-size:14px;flex-wrap:wrap}.stamp,.del{font-size:14px;border:none;padding:4px 7px;font-variant-numeric:tabular-nums;color:#864326;background:#f5e4d6}.del{background:transparent;color:var(--quiet);font-size:18px}
+.note input,textarea{flex:1;min-width:180px;background:white;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px}#notes:not(:empty){margin-top:18px}textarea{width:100%;display:block;resize:vertical;margin:12px 0 15px}.small,footer,details p{font-size:14px;color:var(--quiet)}#download{background:var(--ink);color:white;border:0;white-space:nowrap}#download:disabled{background:#e0e5db;color:#607069;cursor:default}
+details{border-bottom:1px solid var(--line);padding:18px 0}summary{font-weight:500}#script p{font:19px/1.5 Georgia,serif;color:var(--ink);margin:18px 0}#script button{margin-right:10px}footer{padding:18px 0}
+@media(max-width:600px){main{margin-top:23px}header{font-size:11px}header span{font-size:10px}h1{margin:26px 0 20px}.player{padding:15px;gap:12px}#play{width:45px;height:45px}.marks{gap:6px}.marks button{font-size:13px;padding:8px 3px;gap:5px}.marks button:before{width:6px;height:6px}.note input{order:4;flex-basis:100%}.del{margin-left:auto}.row{flex-wrap:wrap}.small{font-size:13px}section{padding:22px 0}}
+</style></head>
+<body><main>
+<header><b><svg viewBox="0 0 30 27" aria-hidden="true"><path d="M3 11v5M9 6v15M15 2v23M21 7v13M27 10v7"/></svg>Аудиоистории</b><span>Первое прослушивание</span></header>
+<h1>@@TITLE@@</h1>
+<audio id="recording" preload="metadata" src="data:audio/mpeg;base64,@@AUDIO@@"></audio>
+<div class="player">
+<button id="play" aria-label="Воспроизвести"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="go" d="M6 3.5Q6 2 7.5 3L21 11Q22 12 21 13L7.5 21Q6 22 6 20.5Z"/><path id="pause" d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg></button>
+<div class="wave"><canvas id="wave"></canvas><input id="seek" aria-label="Позиция воспроизведения" type="range" min="0" step="0.01" value="0"><div class="clock"><span id="now">0:00</span><span id="end"></span></div></div>
+<button id="speed" aria-label="Скорость воспроизведения">1×</button></div>
+<section><h2>Как слушается история?</h2><p>Нажмите в тот момент, когда что-то заметили. Запись продолжится.</p>
+<div class="marks"><button style="--dot:#30856a">Зацепило</button><button style="--dot:#c37826">Непонятно</button><button style="--dot:#b15342">Скучно</button></div>
+<div id="notes" aria-live="polite"></div></section>
+<section><h2><label for="summary">Что осталось в памяти?</label></h2>
+<textarea id="summary" rows="2" placeholder="Как бы вы пересказали эту историю другу?"></textarea>
+<div class="row"><div class="small" id="status">Заметки остаются на странице до её закрытия.</div><button id="download" disabled>Скачать отзыв</button></div></section>
+<details><summary>Текст истории</summary><div id="script"></div></details>
+<footer>Синтетическая озвучка · Страница работает без интернета</footer>
+</main>
+<script>
+const story=@@DATA@@;
+const by=id=>document.getElementById(id),a=by('recording'),cv=by('wave'),seek=by('seek'),play=by('play'),save=by('download'),summary=by('summary');
+const notes=[],fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+by('end').textContent=fmt(story.duration);seek.max=story.duration;
+function wave(){
+ const w=cv.clientWidth,h=cv.clientHeight,q=window.devicePixelRatio||1; cv.width=w*q;cv.height=h*q;
+ const ctx=cv.getContext('2d');ctx.scale(q,q);
+ const pos=a.currentTime/story.duration,p=story.peaks,n=Math.max(1,Math.min(p.length,Math.floor(w/4))),step=w/n;
+ for(let i=0;i<n;i++){const height=Math.max(2,p[Math.floor(i*p.length/n)]*(h-4));ctx.fillStyle=i/n<pos?'#ffb370':'#95b1a6';ctx.fillRect(step*i,(h-height)/2,step*.61,height)}
+ for(const note of notes){ctx.fillStyle='#fff';ctx.fillRect(w*note.sec/story.duration,0,1.5,h)}
+}
+function update(){seek.value=a.currentTime;by('now').textContent=fmt(a.currentTime);seek.setAttribute('aria-valuetext',fmt(a.currentTime));wave()}
+function toggle(){if(a.paused)a.play().catch(()=>by('status').textContent='Браузер не смог запустить запись.');else a.pause()}
+for(const event of ['play','pause','ended'])a.addEventListener(event,()=>{play.classList.toggle('on',!a.paused);play.setAttribute('aria-label',a.paused?'Воспроизвести':'Пауза')});
+play.onclick=toggle;a.ontimeupdate=update;window.onresize=wave;seek.oninput=()=>{a.currentTime=+seek.value; update()};
+by('speed').onclick=()=>{let rates=[1,1.25,1.5,.9];a.playbackRate=rates[(rates.indexOf(a.playbackRate)+1)%rates.length];by('speed').textContent=String(a.playbackRate).replace('.',',')+'×'};
+function stamp(sec){const btn=document.createElement('button');btn.className='stamp';btn.textContent=fmt(sec);btn.onclick=()=>{a.currentTime=sec;update()};return btn}
+function changed(){save.disabled=!(notes.length||summary.value.trim());by('status').textContent=save.disabled?'Заметки остаются на странице до её закрытия.':'Отметок — '+notes.length+'. Скачайте отзыв перед закрытием.';wave()}
+summary.oninput=changed;
+document.querySelectorAll('.marks button').forEach(button=>button.onclick=()=>{
+ const sec=Number(a.currentTime.toFixed(2)),type=button.textContent;
+ const item={sec,type,text:''};if(story.times)item.scene=story.ids[story.times.filter(t=>t<=sec).length-1];
+ notes.push(item);
+ const row=document.createElement('div'),label=document.createElement('strong'),input=document.createElement('input'),del=document.createElement('button');
+ row.className='note';label.textContent=type;input.placeholder='Комментарий по желанию';input.setAttribute('aria-label','Комментарий '+fmt(sec));input.oninput=()=>{item.text=input.value;changed()};
+ del.textContent='×';del.className='del';del.setAttribute('aria-label','Удалить отметку');del.onclick=()=>{notes.splice(notes.indexOf(item),1);row.remove();changed()};
+ row.append(stamp(sec),label,input,del);by('notes').append(row);changed()
+});
+save.onclick=()=>{
+ const report={story:story.title,revision:story.rev,marks:notes,recall:summary.value};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),link=document.createElement('a');link.download='otzyv-'+story.rev+'.json';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),4000);by('status').textContent='Файл отзыва подготовлен. Ничего не отправлено.'
+};
+story.text.forEach((t,i)=>{const p=document.createElement('p');if(story.times)p.append(stamp(story.times[i]));p.append(document.createTextNode(t));by('script').append(p)});update()
+</script></body></html>
