@@ -1,0 +1,115 @@
+{
+  "title": "Знакомый голос",
+  "script": "v07",
+  "last_recording": "v05",
+  "versions": [
+    {
+      "id": "v01",
+      "revision": "c256bcd1012ea6a3",
+      "label": "Два голоса на одном листе",
+      "words": 241,
+      "rows": 10,
+      "text_sha256": "574f43b84ed6d4ccefb7ddf8a8586419fd10d566e8523fe0ce287637b32b06a0",
+      "recording": {
+        "duration_s": 111.074286,
+        "lufs": -18.9,
+        "peak_dbtp": -2.5,
+        "sha256": {
+          "original.mp3": "5a277ab787f0f8f9263670472429e2503ca3ef4ce3b9f629126e7192b5034361",
+          "audio.mp3": "0f7d5d7b6f05d59fa5ca1869904ccf2336ad6411971991e4d3956d50b3b17682",
+          "audio.wav": "1bc5f2a78fb55a4e2dd482cd6c11f5619741e33f724c9546925d1a13ee76bd88"
+        }
+      }
+    },
+    {
+      "id": "v02",
+      "revision": "1e6eaaeae88eaa61",
+      "label": "Вспомнить голос",
+      "words": 271,
+      "rows": 21,
+      "text_sha256": "15e63c57e6793c55d06d347004839c4ca991c1b1ef22c5d6dd1c3a3a46bda6fd",
+      "recording": {
+        "duration_s": 134.643039,
+        "lufs": -18.77,
+        "peak_dbtp": -3.05,
+        "sha256": {
+          "original.mp3": "51dbd09cfd0951054ead697aaaa77928c1d7f5995f11c5ad28360f0df3f7e19b",
+          "audio.mp3": "f7ef059d862d528778063188a26bc3967a2f892f457aa8ae3259855b534fcfb2",
+          "audio.wav": "aa16b8b17227025a2c8ee3d800bf5299992f622ff3904d5d374545841fbd6f64"
+        }
+      }
+    },
+    {
+      "id": "v03",
+      "revision": "9976626f331c92a4",
+      "label": "«Алло»",
+      "words": 234,
+      "rows": 18,
+      "text_sha256": "b80785f8280464757d81e1936a4b2ce0920b3d22d75319ce663ed0724f7c4c85",
+      "recording": {
+        "duration_s": 121.313719,
+        "lufs": -18.89,
+        "peak_dbtp": -2.77,
+        "sha256": {
+          "original.mp3": "b1aae14cadb31683d971a8526a8a380673cf22d334d91eeb867f6db7d222f399",
+          "audio.mp3": "cd5cfe8b74a5f16941c36b7e911cc21feb35c29c0b6f41c55220fb196def847f",
+          "audio.wav": "81e078df506646b061a9506dac047accaa4e9487ff5da2c28e9919be3a6ceaf0"
+        }
+      }
+    },
+    {
+      "id": "v04",
+      "revision": "56e8d72477b9a4a4",
+      "label": "Две линии",
+      "words": 260,
+      "rows": 24,
+      "text_sha256": "6ebf499dcac43c117a2eca42917a0a04e10d0a0eacff745cbd6531d777ef1710",
+      "recording": {
+        "duration_s": 142.700499,
+        "lufs": -18.97,
+        "peak_dbtp": -2.88,
+        "sha256": {
+          "original.mp3": "1272dbba6bfe0779bc2d17a48df6d42df1a23844e35f34957a1704e4a64b3d64",
+          "audio.mp3": "33534db8c9da54c54a0bce61881e57822717b0c4b15eed1d3029da9d26308212",
+          "audio.wav": "19da52c75f6c61118009b409c5c8487f1aee6f63af67e0c6db3375359b3383dc"
+        }
+      }
+    },
+    {
+      "id": "v05",
+      "revision": "d0a0fbe6514edb8c",
+      "label": "Семейная память",
+      "words": 622,
+      "rows": 41,
+      "text_sha256": "d9896d87c260464401f62631f010b0ed29a467fe5c2c3889bf6476e7239c9241",
+      "recording": {
+        "duration_s": 298.158118,
+        "lufs": -18.93,
+        "peak_dbtp": -3.19,
+        "sha256": {
+          "original.mp3": "722ba4814e776bcb7b8f31052ebfb2b7e4f3acb044dc3910952f6de4c3969828",
+          "audio.mp3": "a9b95ab287555fea226e21966a6bdb099c5e4c86703d25ffe12222f8c8bf5370",
+          "audio.wav": "1db5786edcc774cdd000180760a84de40c43ab899ef48a3885b0a0d49a4f622e"
+        }
+      }
+    },
+    {
+      "id": "v06",
+      "revision": "a9e9a2b9cbe6b4e8",
+      "label": "Смена ролей",
+      "words": 683,
+      "rows": 48,
+      "text_sha256": "5d457a7628851bc661f000d803c34914c2941c116ab4f5c1620665de45c90390",
+      "recording": null
+    },
+    {
+      "id": "v07",
+      "revision": "7c3e08bff16d4534",
+      "label": "Вопрос отцу",
+      "words": 862,
+      "rows": 60,
+      "text_sha256": "1cace9b4e9dc2312b7f4d373c930734cabcaac6597c656bfb4c4703c8a1c2bea",
+      "recording": null
+    }
+  ]
+}
