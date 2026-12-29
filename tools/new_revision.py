@@ -12,6 +12,11 @@ def branch(source, destination):
     data = {path.name: path.read_bytes() for path in files}
     for raw in data.values():
         json.loads(raw)
+    brief = json.loads(data["brief.json"])
+    if "attention_pass" in brief:
+        del brief["attention_pass"]
+        brief["attention_required"] = True
+        data["brief.json"] = (json.dumps(brief, ensure_ascii=False, indent=2) + "\n").encode("utf8")
     # Создавать новую папку только после проверки всех входов.
     destination.mkdir(parents=True, exist_ok=False)
     for name, raw in data.items():

@@ -12,6 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import continuity
 import ending
+import engagement
 
 
 def need(test, message):
@@ -145,6 +146,9 @@ def reading(pack):
 
 def freeze(root, pack):
     rev,folder = packet(root,pack)
+    audit = pack["brief"].get("attention_pass")
+    if audit:
+        engagement.check_changes(pack, root)
     blind = folder/"blind"
     files=reading(pack)
     for name,obj in pack.items():
@@ -152,8 +156,12 @@ def freeze(root, pack):
     save(folder/"revision.txt",rev+"\n")
     for name,value in files.items():
         save(blind/name,value)
+    if audit:
+        save(folder/"queue.json",dump(engagement.queue(audit,rev)))
     print(folder)
     print("Сначала драматург строит structure.json, затем два помощника проверяют финал и сокращения.")
+    if audit:
+        print("Отдельно передайте первую фразу редактору хука и проверьте все слои по",folder/"queue.json")
     print("Слушатель получает только",blind)
     print("Фактчекер получает снимок в",folder)
 
@@ -249,6 +257,10 @@ def recording(root,pack,audio,mode):
     need((ready/"director.json").is_file(),"Нужна принятая версия текста. Запустите release.")
     m,notes=structure(root,pack,"release")
     reviews(folder,rev,pack)
+    extra = engagement.validate(pack,folder,rev,m)
+    if extra:
+        need(read(ready/"director.json").get("attention") == continuity.digest(extra),
+             "Повторите release после проверки удержания и вступления")
     need(read(ready/"director.json").get("structure")==continuity.digest([m,notes]),"Повторите release после изменения карты")
     need((ready/"voice.txt").read_text(encoding="utf-8")=="\n\n".join(spoken(pack)),"Изменился текст записи")
     source={"revision":rev,"map":continuity.digest(m),"audio":continuity.track_signature(audio)}
@@ -295,6 +307,7 @@ def release(root,pack):
     if not archive:
         m,notes=structure(root,pack,"release")
     reaction,listener,checker=reviews(folder,rev,pack)
+    extra = engagement.validate(pack,folder,rev,m if not archive else {})
     b,d=pack["brief"],pack["draft"]
     script="\n\n".join(spoken(pack))
     dest = root/"ready"/rev
@@ -346,6 +359,14 @@ def release(root,pack):
         save(dest/"cuts.json",dump(notes))
         save(dest/"map.html",continuity.interactive(m,pack))
         report+=["## Связи сцен","[Карта сюжетных линий](map.md)",notes["kept"]]
+    if extra:
+        meta["attention"] = continuity.digest(extra)
+        save(dest/"attention.json",dump(extra))
+        save(dest/"attention.md",engagement.report(extra))
+        hook = extra["hook"]
+        report.extend(["## Первая фраза",hook["measurement"]["phrase"],
+                       hook["decision"],"## Повторная проверка слоёв"])
+        report.extend(extra["layers"][k] for k in ("emotion","logic","delivery","connections"))
     save(dest/"director.json",dump(meta))
     save(dest/"editor.md","\n\n".join(report)+"\n")
     save(dest/"voice.txt",script)
@@ -380,6 +401,8 @@ def main():
         need(not root.exists() or not any(root.iterdir()),"Для нового выпуска выберите пустую папку")
         brief={k:v for k,v in vars(a).items() if k not in ("path","cmd")}
         brief["layers"]=layer_template()
+        if (Path(__file__).resolve().parents[3]/"tools/attention.py").is_file():
+            brief["attention_required"]=True
         save(root/"brief.json",dump(brief))
         print(root/"brief.json")
     elif a.cmd in ("map","ending","cuts"):

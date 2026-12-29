@@ -82,6 +82,25 @@ def timing(folder, rev, rows, audio):
     return dict(duration_s=runtime, sha256=checksum, anchors=digest(anchors))
 
 
+def attention_notes(extra, rev, signature):
+    """Показать решение редактора на той реплике, к которой оно относится."""
+    hook, audit, layers = extra["hook"], extra["audit"], extra["layers"]
+    def note(agent, key, text):
+        return dict(agent=agent, revision=rev, structure=signature, line_id=key,
+                    kind="check", text=text)
+    measure = hook["measurement"]
+    opening = f'Количество слов — {measure["words"]} · ориентир 10–14. ' + hook["decision"]
+    if hook.get("alternative"):
+        opening += " Для сравнения — «" + hook["alternative"] + "»"
+    yield note("Редактор хука", measure["line_id"], opening)
+    for item in audit["edits"]:
+        before = ("Было «" + item["before"] + "» " if item["before"] != item["after"]
+                  else "Изменилась только подача. ")
+        yield note("Редактор удержания", item["line_id"], before + item["risk"] + " " + item["test"])
+    for key, text in layers["checked"].items():
+        yield note("Проверка слоёв", key, text)
+
+
 def analyze(project, annotations, draft=False, audio=None, notes=()):
     """Построить модель в порядке звучания. audio — запись версии из index.json."""
     project = Path(project)
@@ -166,6 +185,15 @@ def analyze(project, annotations, draft=False, audio=None, notes=()):
         scene["new_facts"] = [f for f in scene["facts"] if f not in seen]
         seen.update(scene["facts"])
     notes = list(notes)
+    extra = None
+    if not draft and (pack["brief"].get("attention_pass") or pack["brief"].get("attention_required")):
+        ready = project / "ready" / rev
+        extra = read(ready / "attention.json")
+        need(digest(extra) == read(ready / "director.json").get("attention")
+             and extra["hook"]["revision"] == extra["layers"]["revision"] == rev
+             and extra["layers"]["map"] == digest(m) and extra["audit"] == pack["brief"]["attention_pass"],
+             "Проверка внимания относится к другой редакции или карте")
+        notes.extend(attention_notes(extra, rev, signature))
     for note in notes:
         continuity.check_fields(note, "revision structure agent line_id kind text", "Наблюдение")
         need(note["revision"] == rev and note["structure"] == signature
@@ -185,7 +213,7 @@ def analyze(project, annotations, draft=False, audio=None, notes=()):
                 layers=pack["brief"]["layers"], summary=summary, lines=rows, scenes=scenes, loops=loops,
                 threads=threads, setups=m["setups"], audio=recording, ending=ending,
                 facts=[f for f in pack["research"]["facts"] if f["id"] in seen],
-                sources=pack["research"]["sources"], notes=list(notes))
+                sources=pack["research"]["sources"], notes=notes, **({"attention": extra} if extra else {}))
 
 
 def at(model, line_id):

@@ -62,7 +62,9 @@ python3 tools/new_revision.py episodes/znakomy-golos/v07 "$P"
 | Карта построена | `python3 "$K/scripts/story.py" ending "$P"` | M/ending-template.json. [Редактор финала](../skills/audio-story-ru/references/ending.md) создаёт рядом ending.json. Повторите команду для проверки. |
 | [Ассистент](../skills/audio-story-ru/references/trimmer.md) подготовил M/cuts.json | `python3 "$K/scripts/story.py" cuts "$P"` | Предложения отдельно в M/proposals/ при наличии сокращений |
 | Текст после правок не менялся с момента freeze | [Слушатель](../skills/audio-story-ru/references/listener.md) получает лишь R/blind. [Фактчекер](../skills/audio-story-ru/references/checker.md) получает снимок и источники. | R/blind/first-reaction.txt, R/blind/listener.json, R/checker.json |
-| Оба заключения положительные, редактор согласен | `python3 "$K/scripts/story.py" release "$P"` | P/ready/идентификатор с текстом, картой, ремарками, решениями и досье |
+| Оба первых заключения положительны | [Редактор удержания](attention.md) читает текст, запускает plan и apply. Перейдите к новой P, указанной при apply. | Новый снимок R и R/queue.json |
+| После прохода удержания | Повторите map, ending, cuts, слепое чтение и фактчекинг для новых R и M. Отдельно поручите проверку хука и связности трёх слоёв. | R/hook.json и M/layers.json вместе с новыми рецензиями |
+| Проверки пройдены, редактор согласен | `python3 "$K/scripts/story.py" release "$P"` | P/ready/идентификатор с текстом, картой, ремарками, решениями и досье |
 | Текст принят и есть карта с проверенным финалом | `python3 tools/handoff.py "$P" build/scene-lines.json` | Упорядоченные сцены и реплики. Время неизвестно до записи. |
 
 Исправления вносите в P. Повторяйте проверки по [правилам возврата](process.md#что-повторять-после-правки). Отсутствие независимых проверок обозначайте явно. Для черновика используйте `python3 "$K/scripts/story.py" preview "$P"`. Положительные заключения заполняют проверяющие.
