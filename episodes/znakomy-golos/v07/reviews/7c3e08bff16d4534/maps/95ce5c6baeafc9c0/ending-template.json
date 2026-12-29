@@ -1,0 +1,105 @@
+{
+  "revision": "7c3e08bff16d4534",
+  "map": "95ce5c6baeafc9c0",
+  "verdict": "revise",
+  "thought": "",
+  "discovery": "",
+  "bridge": "",
+  "setup": "",
+  "return_at": "",
+  "change": "",
+  "loops": [
+    {
+      "question": "Одинаково ли легко узнать родной голос и вспомнить его?",
+      "status": "closed",
+      "end": "B11",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Как передать на бумаге то, что пропадает даже в безупречно напечатанном монологе?",
+      "status": "closed",
+      "end": "B4",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "О чём хочется спросить отца?",
+      "status": "closed",
+      "end": "B12",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Как услышать голос с листа, если прибор Скотта не проигрывает запись?",
+      "status": "closed",
+      "end": "B7",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Кто в семье откликнулся на просьбу Скотта помнить о его работе?",
+      "status": "closed",
+      "end": "B6",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Услышит ли Лоран запись и как она ему прозвучит?",
+      "status": "closed",
+      "end": "B10",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Кто пел в тот апрельский день?",
+      "status": "open",
+      "end": "B10",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Вернёт ли сохранённый голос разговор с отцом?",
+      "status": "closed",
+      "end": "B13",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "Что ещё можно успеть сделать для того, кто однажды услышит запись?",
+      "status": "closed",
+      "end": "B14",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    },
+    {
+      "question": "А для кого бы вы записали свой голос?",
+      "status": "open",
+      "end": "B14",
+      "row": "",
+      "effect": "",
+      "why_open": ""
+    }
+  ],
+  "lines": [
+    {
+      "id": "R74",
+      "text": "А для кого бы вы записали свой голос?",
+      "job": ""
+    }
+  ],
+  "cut_test": "",
+  "stop": "",
+  "issues": [
+    "Нужна независимая работа редактора финала."
+  ]
+}
