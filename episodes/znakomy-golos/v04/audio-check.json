@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "file": "audio.wav",
+      "duration_s": 142.700499,
+      "channels": 1,
+      "sample_rate_hz": 44100,
+      "lufs": -18.97,
+      "true_peak_dbtp": -2.88,
+      "pauses": [],
+      "warnings": []
+    },
+    {
+      "file": "audio.mp3",
+      "duration_s": 142.700499,
+      "channels": 1,
+      "sample_rate_hz": 44100,
+      "lufs": -18.97,
+      "true_peak_dbtp": -2.88,
+      "pauses": [],
+      "warnings": []
+    }
+  ],
+  "errors": [],
+  "difference_s": 0.0,
+  "tolerance_s": 0.1,
+  "ok": true
+}
